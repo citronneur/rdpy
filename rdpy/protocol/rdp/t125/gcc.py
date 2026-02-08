@@ -253,7 +253,7 @@ class ClientCoreData(CompositeType):
         self.sasSequence = UInt16Le(Sequence.RNS_UD_SAS_DEL)
         self.kbdLayout = UInt32Le(KeyboardLayout.US)
         self.clientBuild = UInt32Le(3790)
-        self.clientName = String((b"rdpy" + b"\x00" * 32)[:32], readLen = CallableValue(32))
+        self.clientName = String(("rdpy".encode("utf_16_le") + b"\x00" * 32)[:32], readLen = CallableValue(32))
         self.keyboardType = UInt32Le(KeyboardType.IBM_101_102_KEYS)
         self.keyboardSubType = UInt32Le(0)
         self.keyboardFnKeys = UInt32Le(12)
