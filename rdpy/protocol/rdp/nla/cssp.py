@@ -274,6 +274,7 @@ class CSSP(protocol.Protocol):
         pkey = self.transport.protocol._tlsConnection.get_peer_certificate().get_pubkey()
 
         log.debug(f"CSSP.recvChallenge() PEM={crypto.dump_publickey(crypto.FILETYPE_PEM, pkey).decode('utf-8')}")
+
         public_numbers = pkey.to_cryptography_key().public_numbers()
 
         rsa = x509.RSAPublicKey()
@@ -293,7 +294,7 @@ class CSSP(protocol.Protocol):
         @summary: the server send the pubKeyBer + 1
         @param data : {str} all data available on buffer
         """
-        log.debug(f"CSSP.recvPubKeyInc() {binascii.hexlify(data).decode('utf-8')}")
+        log.debug(f"CSSP.recvPubKeyInc() {binascii.hexlify(data).decode('utf-8')} {len(data)}")
         request = decodeDERTRequest(data)
         pubKeyInc = self._interface.GSS_UnWrapEx(getPubKeyAuth(request))
         #check pubKeyInc = self._pubKeyBer + 1
