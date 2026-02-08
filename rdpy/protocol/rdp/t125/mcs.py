@@ -452,7 +452,10 @@ class Client(MCSLayer):
         log.debug("Client.sendConnectInitial()")
         ccReqStream = Stream()
         ccReqStream.writeType(ccReq)
-        
+        import binascii
+        data = ccReqStream.getvalue()
+        log.debug(f"ccReq {binascii.hexlify(data).decode('utf-8')} {len(data)}")
+
         tmp = (ber.writeOctetstring(b"\x01"), ber.writeOctetstring(b"\x01"), ber.writeBoolean(True),
                self.writeDomainParams(34, 2, 0, 0xffff),
                self.writeDomainParams(1, 1, 1, 0x420),
