@@ -614,6 +614,9 @@ def writeConferenceCreateRequest(userData):
     userDataStream = Stream()
     userDataStream.writeType(userData)
     # https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-rdpbcgr/2610fcc7-3df4-4166-85bb-2c7ae21f6151
+    import binascii
+    data = userDataStream.getvalue()
+    log.debug(f"writeConferenceCreateRequest {binascii.hexlify(data).decode('utf-8')} {len(data)}")
     return (per.writeChoice(0), per.writeObjectIdentifier(t124_02_98_oid),
             per.writeLength(len(userDataStream.getvalue()) + 14), per.writeChoice(0),
             per.writeSelection(0x08), per.writeNumericString("1", 1), per.writePadding(1),
