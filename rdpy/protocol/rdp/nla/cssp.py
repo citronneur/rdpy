@@ -300,7 +300,6 @@ class CSSP(protocol.Protocol):
         #check pubKeyInc = self._pubKeyBer + 1
         if not (self._pubKeyBer[1:] == pubKeyInc[1:] and self._pubKeyBer[0] + 1 == pubKeyInc[0]):
             raise error.InvalidExpectedDataException("CSSP : Invalid public key increment")
-        
         domain, user, password = self._authenticationProtocol.getEncodedCredentials()
         log.debug(f"CSSP.recvPubKeyInc() {binascii.hexlify(domain).decode('utf-8')} {binascii.hexlify(user).decode('utf-8')} {binascii.hexlify(password).decode('utf-8')}")
         #send credentials
@@ -308,4 +307,5 @@ class CSSP(protocol.Protocol):
         #reset state back to normal state
         self.dataReceived = lambda x: self.__class__.dataReceived(self, x)
         if not self._callback is None:
-            self._callback()
+            from twisted.internet import reactor
+            reactor.callLater(0, self._callback)

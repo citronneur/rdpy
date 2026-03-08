@@ -320,6 +320,9 @@ class Client(MCSLayer):
         Send ConnectInitial
         Wait ConnectResponse
         """
+        self._clientSettings.CS_CORE.connectionType.value = 0
+        self._clientSettings.CS_CORE.pad1octet.value = 0
+
         self._clientSettings.CS_CORE.serverSelectedProtocol.value = self._transport._selectedProtocol
         #ask for virtual channel
         self._clientSettings.CS_NET.channelDefArray._array = [x for (x, _) in self._virtualChannels]
