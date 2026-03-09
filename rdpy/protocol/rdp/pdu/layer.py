@@ -297,7 +297,7 @@ class Client(PDULayer):
         updates = ArrayType(data.FastPathUpdatePDU)
         fastPathS.readType(updates)
         for update in updates:
-            if update.updateHeader.value == data.FastPathUpdateType.FASTPATH_UPDATETYPE_BITMAP:
+            if (update.updateHeader.value & 0xf) == data.FastPathUpdateType.FASTPATH_UPDATETYPE_BITMAP:
                 self._listener.onUpdate(update.updateData.rectangles._array)
         
     def readDataPDU(self, dataPDU):
