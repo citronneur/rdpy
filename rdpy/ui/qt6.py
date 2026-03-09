@@ -246,13 +246,12 @@ class QRemoteDesktop(QtWidgets.QWidget):
         super(QRemoteDesktop, self).__init__()
         #adaptor use to send
         self._adaptor = adaptor
-        #set correct size
-        self.resize(width, height)
+        self._buffer = None
         #bind mouse event
         self.setMouseTracking(True)
         self._updateSignal.connect(self._doNotifyImage)
-        #buffer image
-        self._buffer = QtGui.QImage(width, height, QtGui.QImage.Format.Format_RGB32)
+        #set correct size; this sets self._buffer via the overridden resize()
+        self.resize(width, height)
     
     def notifyImage(self, x, y, qimage, width, height):
         """
@@ -274,6 +273,7 @@ class QRemoteDesktop(QtWidgets.QWidget):
         @param width: width of the image region
         @param height: height of the image region
         """
+        log.debug(f"QRemoteDesktop._doNotifyImage() x={x} y={y} w={width} h={height} imageNull={qimage.isNull()}")
         #fill buffer image
         with QtGui.QPainter(self._buffer) as qp:
             qp.drawImage(x, y, qimage, 0, 0, width, height)
