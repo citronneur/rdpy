@@ -82,7 +82,7 @@ def RDPBitmapToQtImage(width, height, bitsPerPixel, isCompress, data):
         if isCompress:
             buf = rle.bitmap_decompress(data, width, height, 2)
             image = QtGui.QImage(buf, width, height, QtGui.QImage.Format.Format_RGB555)
-            image = image.mirrored(False, True)  # 上下反転（GCされないようQImageに変換）
+            image = image.mirrored(False, True)  # Flip vertically; also ensures the buffer is not garbage-collected
         else:
             image = QtGui.QImage(data, width, height, QtGui.QImage.Format.Format_RGB555)
             image = image.mirrored(False, True)
@@ -196,9 +196,7 @@ class RDPClientQt(RDPClientObserver, QAdaptor):
         @param isCompress: {bool} use RLE compression
         @param data: {str} bitmap data
         """
-        log.debug(f"RDPClientQt.onUpdate() dest=({destLeft},{destTop},{destRight},{destBottom}) size=({width}x{height}) bpp={bitsPerPixel} compress={isCompress} datalen={len(data) if data else 0}")
         image = RDPBitmapToQtImage(width, height, bitsPerPixel, isCompress, data)
-        log.debug(f"RDPBitmapToQtImage result: {image}, isNull={image.isNull() if image else None}") 
         #if image need to be cut
         #For bit alignement server may send more than image pixel
         self._widget.notifyImage(destLeft, destTop, image, destRight - destLeft + 1, destBottom - destTop + 1)
@@ -229,6 +227,8 @@ class QRemoteDesktop(QtWidgets.QWidget):
     """
     @summary: Qt display widget
     """
+    _updateSignal = QtCore.pyqtSignal(int, int, QtGui.QImage, int, int)
+
     def __init__(self, width, height, adaptor):
         """
         @param adaptor: {QAdaptor}
@@ -242,15 +242,29 @@ class QRemoteDesktop(QtWidgets.QWidget):
         self.resize(width, height)
         #bind mouse event
         self.setMouseTracking(True)
+        self._updateSignal.connect(self._doNotifyImage)
         #buffer image
         self._buffer = QtGui.QImage(width, height, QtGui.QImage.Format.Format_RGB32)
     
     def notifyImage(self, x, y, qimage, width, height):
         """
-        @summary: Function call from QAdaptor
+        @summary: Function called from QAdaptor
         @param x: x position of new image
         @param y: y position of new image
         @param qimage: new QImage
+        @param width: width of the image region
+        @param height: height of the image region
+        """
+        self._updateSignal.emit(x, y, qimage, width, height)
+
+    def _doNotifyImage(self, x, y, qimage, width, height):
+        """
+        @summary: Slot connected to _updateSignal, runs on the Qt main thread
+        @param x: x position of new image
+        @param y: y position of new image
+        @param qimage: new QImage
+        @param width: width of the image region
+        @param height: height of the image region
         """
         #fill buffer image
         with QtGui.QPainter(self._buffer) as qp:
