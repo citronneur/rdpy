@@ -286,8 +286,8 @@ class QRemoteDesktop(QtWidgets.QWidget):
         @param width: {int} width of widget
         @param height: {int} height of widget
         """
-        self._buffer = QtGui.QImage(width, height, QtGui.QImage.Format.Format_RGB32)
         QtWidgets.QWidget.resize(self, width, height)
+        self._buffer = QtGui.QImage(width, height, QtGui.QImage.Format.Format_RGB32)
         
     def paintEvent(self, e):
         """
