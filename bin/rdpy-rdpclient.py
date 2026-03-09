@@ -288,5 +288,5 @@ if __name__ == '__main__':
 
     from twisted.internet import reactor
     reactor.connectTCP(ip, int(port), RDPClientQtFactory(width, height, username, password, domain, fullscreen, keyboardLayout, optimized, "nego", recodedPath))
-#    reactor.runReturn()
+    reactor.runReturn()
     app.exec()
