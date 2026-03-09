@@ -77,7 +77,13 @@ def qtImageFormatFromRFBPixelFormat(pixelFormat):
 
 def RDPBitmapToQtImage(width, height, bitsPerPixel, isCompress, data):
     image = None
-    
+
+    # Ensure data is bytes for QImage compatibility
+    if isinstance(data, str):
+        data = data.encode('latin-1')
+    elif not isinstance(data, (bytes, bytearray)):
+        data = bytes(data)
+
     if bitsPerPixel == 15:
         if isCompress:
             buf = rle.bitmap_decompress(data, width, height, 2)
@@ -148,11 +154,11 @@ class RDPClientQt(RDPClientObserver, QAdaptor):
         """
         button = e.button()
         buttonNumber = 0
-        if button == QtCore.Qt.LeftButton:
+        if button == QtCore.Qt.MouseButton.LeftButton:
             buttonNumber = 1
-        elif button == QtCore.Qt.RightButton:
+        elif button == QtCore.Qt.MouseButton.RightButton:
             buttonNumber = 2
-        elif button == QtCore.Qt.MidButton:
+        elif button == QtCore.Qt.MouseButton.MiddleButton:
             buttonNumber = 3  
         self._controller.sendPointerEvent(e.pos().x(), e.pos().y(), buttonNumber, isPressed)
         
@@ -196,7 +202,9 @@ class RDPClientQt(RDPClientObserver, QAdaptor):
         @param isCompress: {bool} use RLE compression
         @param data: {str} bitmap data
         """
+        log.debug(f"RDPClientQt.onUpdate() dest=({destLeft},{destTop},{destRight},{destBottom}) size={width}x{height} bpp={bitsPerPixel} compress={isCompress} datalen={len(data) if data else 0}")
         image = RDPBitmapToQtImage(width, height, bitsPerPixel, isCompress, data)
+        log.debug(f"RDPClientQt.onUpdate() image isNull={image.isNull() if image is not None else 'None'}")
         #if image need to be cut
         #For bit alignement server may send more than image pixel
         self._widget.notifyImage(destLeft, destTop, image, destRight - destLeft + 1, destBottom - destTop + 1)
