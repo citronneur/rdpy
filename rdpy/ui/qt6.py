@@ -196,7 +196,9 @@ class RDPClientQt(RDPClientObserver, QAdaptor):
         @param isCompress: {bool} use RLE compression
         @param data: {str} bitmap data
         """
+        log.debug(f"RDPClientQt.onUpdate() dest=({destLeft},{destTop},{destRight},{destBottom}) size=({width}x{height}) bpp={bitsPerPixel} compress={isCompress} datalen={len(data) if data else 0}")
         image = RDPBitmapToQtImage(width, height, bitsPerPixel, isCompress, data)
+        log.debug(f"RDPBitmapToQtImage result: {image}, isNull={image.isNull() if image else None}") 
         #if image need to be cut
         #For bit alignement server may send more than image pixel
         self._widget.notifyImage(destLeft, destTop, image, destRight - destLeft + 1, destBottom - destTop + 1)
