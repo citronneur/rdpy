@@ -87,37 +87,37 @@ def RDPBitmapToQtImage(width, height, bitsPerPixel, isCompress, data):
     if bitsPerPixel == 15:
         if isCompress:
             buf = rle.bitmap_decompress(data, width, height, 2)
-            image = QtGui.QImage(buf, width, height, QtGui.QImage.Format.Format_RGB555)
+            image = QtGui.QImage(buf, width, height, width * 2, QtGui.QImage.Format.Format_RGB555)
             image = image.mirrored(False, True)  # Flip vertically; also ensures the buffer is not garbage-collected
         else:
-            image = QtGui.QImage(data, width, height, QtGui.QImage.Format.Format_RGB555)
+            image = QtGui.QImage(data, width, height, width * 2, QtGui.QImage.Format.Format_RGB555)
             image = image.mirrored(False, True)
     
     elif bitsPerPixel == 16:
         if isCompress:
             buf = rle.bitmap_decompress(data, width, height, 2)
-            image = QtGui.QImage(buf, width, height, QtGui.QImage.Format.Format_RGB16)
+            image = QtGui.QImage(buf, width, height, width * 2, QtGui.QImage.Format.Format_RGB16)
             image = image.mirrored(False, True)
         else:
-            image = QtGui.QImage(data, width, height, QtGui.QImage.Format.Format_RGB16)
+            image = QtGui.QImage(data, width, height, width * 2, QtGui.QImage.Format.Format_RGB16)
             image = image.mirrored(False, True)
     
     elif bitsPerPixel == 24:
         if isCompress:
             buf = rle.bitmap_decompress(data, width, height, 3)
-            image = QtGui.QImage(buf, width, height, QtGui.QImage.Format.Format_RGB888)
+            image = QtGui.QImage(buf, width, height, width * 3, QtGui.QImage.Format.Format_RGB888)
             image = image.mirrored(False, True)
         else:
-            image = QtGui.QImage(data, width, height, QtGui.QImage.Format.Format_RGB888)
+            image = QtGui.QImage(data, width, height, width * 3, QtGui.QImage.Format.Format_RGB888)
             image = image.mirrored(False, True)
     
     elif bitsPerPixel == 32:
         if isCompress:
             buf = rle.bitmap_decompress4(data, width, height)
-            image = QtGui.QImage(buf, width, height, QtGui.QImage.Format.Format_RGB32)
+            image = QtGui.QImage(buf, width, height, width * 4, QtGui.QImage.Format.Format_RGB32)
             image = image.mirrored(False, True)
         else:
-            image = QtGui.QImage(data, width, height, QtGui.QImage.Format.Format_RGB32)
+            image = QtGui.QImage(data, width, height, width * 4, QtGui.QImage.Format.Format_RGB32)
             image = image.mirrored(False, True)
     else:
         log.error("Receive image in bad format")
