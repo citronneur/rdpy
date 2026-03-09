@@ -94,4 +94,9 @@ def bitmap_decompress4(input_data, width, height):
     process_ln, input_data = process_plane(input_data, width, height, output, 0)
     total += process_ln
 
+    # Force alpha channel (byte[3] of each pixel) to 0xFF for Qt Format_RGB32 compatibility.
+    # RDP 32bpp compressed bitmaps use the alpha plane for internal encoding,
+    # but Qt Format_RGB32 requires byte[3] = 0xFF for opaque pixels.
+    output[3::4] = b'\xff' * (width * height)
+
     return bytes(output)
