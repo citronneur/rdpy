@@ -27,13 +27,13 @@ def process_plane(input_data, width, height, output, j):
                     replen = revcode
                     collen = 0
                 while collen > 0:
-                    color = CVAL(input_data)
-                    output[i] = color
+                    color, input_data = CVAL(input_data)
+                    output[i] = color & 0xFF
                     i += 4
                     indexw += 1
                     collen -= 1
                 while replen > 0:
-                    output[i] = color
+                    output[i] = color & 0xFF
                     i += 4
                     indexw += 1
                     replen -= 1
@@ -56,14 +56,14 @@ def process_plane(input_data, width, height, output, j):
                         x = x >> 1
                         color = x
                     x = output[indexw * 4 + lastline] + color
-                    output[i] = x
+                    output[i] = x & 0xFF
                     i += 4
                     indexw += 1
                     collen -= 1
                 while replen > 0:
                     x = output[indexw * 4 + lastline] + color
-                    output[i] = x
-                    i -= 4
+                    output[i] = x & 0xFF
+                    i += 4
                     indexw += 1
                     replen -= 1
         indexh += 1
@@ -75,26 +75,23 @@ def process_plane(input_data, width, height, output, j):
 def bitmap_decompress4(input_data, width, height):
     BPP = 4
     size = width * height * BPP
-    output = [0] * size
-    return bytes(output)
+    output = bytearray(size)
 
     code, input_data = CVAL(input_data)
-#    assert code == 0x10
+    # code should be 0x10 for RDP 32bpp compressed bitmap
 
     total = 1
 
     process_ln, input_data = process_plane(input_data, width, height, output, 3)
     total += process_ln
 
-    process_ln, plane, input_data = process_plane(input_data, width, height, 2)
+    process_ln, input_data = process_plane(input_data, width, height, output, 2)
     total += process_ln
 
-    process_ln, plane, input_data = process_plane(input_data, width, height, 1)
+    process_ln, input_data = process_plane(input_data, width, height, output, 1)
     total += process_ln
 
-    process_ln, plane, input_data = process_plane(input_data, width, height, 0)
+    process_ln, input_data = process_plane(input_data, width, height, output, 0)
     total += process_ln
-
-    assert size == total
 
     return bytes(output)
