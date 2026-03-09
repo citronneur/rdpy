@@ -246,11 +246,11 @@ class QRemoteDesktop(QtWidgets.QWidget):
         super(QRemoteDesktop, self).__init__()
         #adaptor use to send
         self._adaptor = adaptor
+        self._buffer = None
         #bind mouse event
         self.setMouseTracking(True)
         self._updateSignal.connect(self._doNotifyImage)
-        #set correct size; resize() sets self._buffer
-        self._buffer = None
+        #set correct size; this sets self._buffer via the overridden resize()
         self.resize(width, height)
     
     def notifyImage(self, x, y, qimage, width, height):
