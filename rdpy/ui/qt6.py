@@ -291,7 +291,7 @@ class RDPClientQt(RDPClientObserver, QAdaptor):
         @param isPressed: event come from press or release action
         """
         if sys.platform == "darwin":
-            native_code = e.nativeScanCode()
+            native_code = e.nativeVirtualKey()
             # macOS native key codes (kVK_xxx) differ entirely from RDP
             # scan codes, so use the explicit translation map.  Keys not in
             # the map have no direct RDP equivalent and are silently dropped.
