@@ -260,14 +260,13 @@ class RDPClientController(pdu.layer.PDUClientListener):
         except InvalidValue:
             log.info("try send pointer event with incorrect position")
     
-    def sendWheelEvent(self, x, y, step, isNegative = False, isHorizontal = False):
+    def sendWheelEvent(self, x, y, scroll, isHorizontal=False):
         """
         @summary: Send a mouse wheel event
         @param x: x position of pointer
         @param y: y position of pointer
-        @param step: number of step rolled
+        @param scroll: signed scroll value (positive=up/right, negative=down/left)
         @param isHorizontal: horizontal wheel (default is vertical)
-        @param isNegative: is upper (default down)
         """
         if not self._isReady:
             return
@@ -278,22 +277,22 @@ class RDPClientController(pdu.layer.PDUClientListener):
                 event.pointerFlags.value |= pdu.data.PointerFlag.PTRFLAGS_HWHEEL
             else:
                 event.pointerFlags.value |= pdu.data.PointerFlag.PTRFLAGS_WHEEL
-                
-            if isNegative:
+
+            if scroll < 0:
                 event.pointerFlags.value |= pdu.data.PointerFlag.PTRFLAGS_WHEEL_NEGATIVE
-                # Per MS-RDPBCGR spec, negative rotation uses the 256-complement
-                # of the step count in the lower byte
-                event.pointerFlags.value |= ((256 - step) & 0xFF)
-            else:
-                event.pointerFlags.value |= (step & 0xFF)
-            
+
+            # Match grdp: uint8 cast of signed value gives 256-complement for negatives
+            # e.g. scroll=-1 → ts=255 (0xFF), scroll=1 → ts=1
+            ts = scroll & 0xFF
+            event.pointerFlags.value |= (pdu.data.PointerFlag.WheelRotationMask & ts)
+
             #position
             event.xPos.value = x
             event.yPos.value = y
-            
+
             #send proper event
             self._pduLayer.sendInputEvents([event])
-            
+
         except InvalidValue:
             log.info("try send wheel event with incorrect position")
             
