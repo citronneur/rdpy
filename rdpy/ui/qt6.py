@@ -313,11 +313,24 @@ class RDPClientQt(RDPClientObserver, QAdaptor):
     def sendWheelEvent(self, e):
         """
         @summary: Convert Qt wheel event to RDP Wheel event
-        @param e: QKeyEvent
-        @param isPressed: event come from press or release action
+        @param e: QWheelEvent
         """
-        delta = e.pixelDelta().y()
-        self._controller.sendWheelEvent(int(e.position().x()), int(e.position().y()), abs(delta) // (8 * 15), delta < 0, True)
+        # angleDelta() returns 1/8-degree units; one standard mouse wheel notch = 120
+        angle = e.angleDelta()
+        x = int(e.position().x())
+        y = int(e.position().y())
+
+        # Vertical scroll
+        delta_y = angle.y()
+        if delta_y != 0:
+            step = max(abs(delta_y) // 120, 1)
+            self._controller.sendWheelEvent(x, y, step, delta_y < 0, False)
+
+        # Horizontal scroll
+        delta_x = angle.x()
+        if delta_x != 0:
+            step = max(abs(delta_x) // 120, 1)
+            self._controller.sendWheelEvent(x, y, step, delta_x < 0, True)
     
     def closeEvent(self, e):
         """
