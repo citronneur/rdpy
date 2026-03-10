@@ -323,14 +323,18 @@ class RDPClientQt(RDPClientObserver, QAdaptor):
         # Vertical scroll
         delta_y = angle.y()
         if delta_y != 0:
-            step = max(abs(delta_y) // 120, 1)
-            self._controller.sendWheelEvent(x, y, step, delta_y < 0, False)
+            scroll = delta_y // 120
+            if scroll == 0:
+                scroll = 1 if delta_y > 0 else -1
+            self._controller.sendWheelEvent(x, y, scroll, False)
 
         # Horizontal scroll
         delta_x = angle.x()
         if delta_x != 0:
-            step = max(abs(delta_x) // 120, 1)
-            self._controller.sendWheelEvent(x, y, step, delta_x < 0, True)
+            scroll = delta_x // 120
+            if scroll == 0:
+                scroll = 1 if delta_x > 0 else -1
+            self._controller.sendWheelEvent(x, y, scroll, True)
     
     def closeEvent(self, e):
         """
