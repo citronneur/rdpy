@@ -259,6 +259,7 @@ class QRemoteDesktop(QtWidgets.QWidget):
         self._buffer = None
         #bind mouse event
         self.setMouseTracking(True)
+        self.setFocusPolicy(QtCore.Qt.FocusPolicy.StrongFocus)
         self._updateSignal.connect(self._doNotifyImage)
         #set correct size; this sets self._buffer via the overridden resize()
         self.resize(width, height)
