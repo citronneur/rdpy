@@ -106,18 +106,28 @@ def RDPBitmapToQtImage(width, height, bitsPerPixel, isCompress, data):
         if isCompress:
             buf = rle.bitmap_decompress(data, width, height, 3)
             image = QtGui.QImage(buf, width, height, width * 3, QtGui.QImage.Format.Format_RGB888)
+            # RDP sends BGR order; swap R and B to match Qt's RGB888 expectation
+            image = image.rgbSwapped()
             image = image.mirrored(False, True)
         else:
             image = QtGui.QImage(data, width, height, width * 3, QtGui.QImage.Format.Format_RGB888)
+            # RDP sends BGR order; swap R and B to match Qt's RGB888 expectation
+            image = image.rgbSwapped()
             image = image.mirrored(False, True)
     
     elif bitsPerPixel == 32:
         if isCompress:
+            # bitmap_decompress4 already forces alpha to 0xFF and decodes planes
+            # in [B, G, R, 0xFF] order matching Qt Format_RGB32 on little-endian
             buf = rle.bitmap_decompress4(data, width, height)
             image = QtGui.QImage(buf, width, height, width * 4, QtGui.QImage.Format.Format_RGB32)
             image = image.mirrored(False, True)
         else:
-            image = QtGui.QImage(data, width, height, width * 4, QtGui.QImage.Format.Format_RGB32)
+            # RDP sends [B, G, R, A] per pixel; Qt Format_RGB32 on little-endian
+            # expects [B, G, R, 0xFF]. Force the alpha byte to 0xFF.
+            raw = bytearray(data)
+            raw[3::4] = b'\xff' * (width * height)
+            image = QtGui.QImage(bytes(raw), width, height, width * 4, QtGui.QImage.Format.Format_RGB32)
             image = image.mirrored(False, True)
     else:
         log.error("Receive image in bad format")
