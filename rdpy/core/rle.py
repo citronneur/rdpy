@@ -12,7 +12,7 @@ def process_plane(input_data, width, height, output, j):
     indexh = 0
     i = 0
     while indexh < height:
-        thisline = j + (width * height * 4) - ((indexh + 1) * width * 4)
+        thisline = j + (indexh * width * 4)
         color = 0
         indexw = 0
         i = thisline
