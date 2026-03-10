@@ -549,7 +549,7 @@ def process_plane(input_data, width, height, output, j):
         indexw = 0
         i = thisline
 
-        if lastline == 0:
+        if indexh == 0:
             while indexw < width:
                 code, input_data = CVAL(input_data)
                 replen = code & 0x0F
