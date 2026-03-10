@@ -170,7 +170,7 @@ class RDPClientQt(RDPClientObserver, QAdaptor):
             buttonNumber = 2
         elif button == QtCore.Qt.MouseButton.MiddleButton:
             buttonNumber = 3  
-        self._controller.sendPointerEvent(e.pos().x(), e.pos().y(), buttonNumber, isPressed)
+        self._controller.sendPointerEvent(int(e.pos().x()), int(e.pos().y()), buttonNumber, isPressed)
         
     def sendKeyEvent(self, e, isPressed):
         """
@@ -190,7 +190,7 @@ class RDPClientQt(RDPClientObserver, QAdaptor):
         @param isPressed: event come from press or release action
         """
         delta = e.pixelDelta().y()
-        self._controller.sendWheelEvent(e.position().x(), e.position().y(), abs(delta) // (8 * 15), delta < 0, True)
+        self._controller.sendWheelEvent(int(e.position().x()), int(e.position().y()), abs(delta) // (8 * 15), delta < 0, True)
     
     def closeEvent(self, e):
         """
