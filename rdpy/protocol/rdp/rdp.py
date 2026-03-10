@@ -281,8 +281,11 @@ class RDPClientController(pdu.layer.PDUClientListener):
                 
             if isNegative:
                 event.pointerFlags.value |= pdu.data.PointerFlag.PTRFLAGS_WHEEL_NEGATIVE
-                
-            event.pointerFlags.value |= (step & pdu.data.PointerFlag.WheelRotationMask)
+                # Per MS-RDPBCGR spec, negative rotation uses the 256-complement
+                # of the step count in the lower byte
+                event.pointerFlags.value |= ((256 - step) & 0xFF)
+            else:
+                event.pointerFlags.value |= (step & 0xFF)
             
             #position
             event.xPos.value = x
