@@ -838,7 +838,7 @@ class FastPathUpdatePDU(CompositeType):
             """
             @summary: Create correct object in accordance to self.updateHeader field
             """
-            for c in [FastPathBitmapUpdateDataPDU, FastPathPointerHidePDU, FastPathCachedPointerPDU, FastPathPointerUpdatePDU]:
+            for c in [FastPathBitmapUpdateDataPDU, FastPathPointerHidePDU, FastPathPointerDefaultPDU, FastPathColorPointerPDU, FastPathCachedPointerPDU, FastPathPointerUpdatePDU]:
                 if (self.updateHeader.value & 0xf) == c._FASTPATH_UPDATE_TYPE_:
                     return c(readLen = self.size)
             log.debug("unknown Fast Path PDU update data type : %s"%hex(self.updateHeader.value & 0xf))
@@ -952,6 +952,36 @@ class FastPathPointerHidePDU(CompositeType):
 
     def __init__(self, readLen=None):
         CompositeType.__init__(self, readLen=readLen)
+
+class FastPathPointerDefaultPDU(CompositeType):
+    """
+    @summary: Fast path default pointer update — restore default system cursor
+    @see: https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-rdpbcgr/0e613e02-f4ca-4fd7-9a5e-315e2cdbc2f4
+    """
+    _FASTPATH_UPDATE_TYPE_ = FastPathUpdateType.FASTPATH_UPDATETYPE_PTR_DEFAULT
+
+    def __init__(self, readLen=None):
+        CompositeType.__init__(self, readLen=readLen)
+
+class FastPathColorPointerPDU(CompositeType):
+    """
+    @summary: Fast path color pointer update (TS_FP_COLORPOINTERATTRIBUTE)
+    Color pointers are always 24bpp (no xorBpp field).
+    @see: https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-rdpbcgr/d8b1b625-51db-4276-b8d5-7d0e86fe22a3
+    """
+    _FASTPATH_UPDATE_TYPE_ = FastPathUpdateType.FASTPATH_UPDATETYPE_COLOR
+
+    def __init__(self, readLen=None):
+        CompositeType.__init__(self, readLen=readLen)
+        self.cacheIndex = UInt16Le()
+        self.hotSpotX = UInt16Le()
+        self.hotSpotY = UInt16Le()
+        self.width = UInt16Le()
+        self.height = UInt16Le()
+        self.lengthAndMask = UInt16Le()
+        self.lengthXorMask = UInt16Le()
+        self.xorMaskData = String(readLen=self.lengthXorMask)
+        self.andMaskData = String(readLen=self.lengthAndMask)
 
 class FastPathCachedPointerPDU(CompositeType):
     """

@@ -394,6 +394,13 @@ class RDPClientQt(RDPClientObserver, QAdaptor):
         """
         self._widget.setCursor(QCursor(Qt.CursorShape.BlankCursor))
 
+    def onPointerDefault(self):
+        """
+        @summary: Called when the server restores the default pointer
+        @see: rdp.RDPClientObserver.onPointerDefault
+        """
+        self._widget.setCursor(QCursor(Qt.CursorShape.ArrowCursor))
+
     def onPointerCached(self, cacheIndex):
         """
         @summary: Called when the server switches to a cached pointer

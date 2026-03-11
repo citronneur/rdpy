@@ -329,6 +329,16 @@ class Client(PDULayer):
                 self._listener.onUpdate(update.updateData.rectangles._array)
             elif updateType == data.FastPathUpdateType.FASTPATH_UPDATETYPE_PTR_NULL:
                 self._listener.onPointerHide()
+            elif updateType == data.FastPathUpdateType.FASTPATH_UPDATETYPE_PTR_DEFAULT:
+                self._listener.onPointerDefault()
+            elif updateType == data.FastPathUpdateType.FASTPATH_UPDATETYPE_COLOR:
+                ud = update.updateData
+                self._listener.onPointerUpdate(
+                    24, ud.cacheIndex.value,
+                    ud.hotSpotX.value, ud.hotSpotY.value,
+                    ud.width.value, ud.height.value,
+                    ud.andMaskData.value, ud.xorMaskData.value
+                )
             elif updateType == data.FastPathUpdateType.FASTPATH_UPDATETYPE_CACHED:
                 self._listener.onPointerCached(update.updateData.cacheIndex.value)
             elif updateType == data.FastPathUpdateType.FASTPATH_UPDATETYPE_POINTER:

@@ -195,6 +195,13 @@ class RDPClientController(pdu.layer.PDUClientListener):
         for observer in self._clientObserver:
             observer.onPointerHide()
 
+    def onPointerDefault(self):
+        """
+        @summary: Call when server requests the default system pointer
+        """
+        for observer in self._clientObserver:
+            observer.onPointerDefault()
+
     def onPointerCached(self, cacheIndex):
         """
         @summary: Call when server switches to a previously cached pointer
@@ -705,6 +712,12 @@ class RDPClientObserver(object):
     def onPointerHide(self):
         """
         @summary: Called when the server hides the pointer
+        """
+        pass
+
+    def onPointerDefault(self):
+        """
+        @summary: Called when the server requests the default system pointer
         """
         pass
 
