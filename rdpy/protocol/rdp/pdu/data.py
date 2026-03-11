@@ -838,7 +838,7 @@ class FastPathUpdatePDU(CompositeType):
             """
             @summary: Create correct object in accordance to self.updateHeader field
             """
-            for c in [FastPathBitmapUpdateDataPDU]:
+            for c in [FastPathBitmapUpdateDataPDU, FastPathPointerHidePDU, FastPathCachedPointerPDU, FastPathPointerUpdatePDU]:
                 if (self.updateHeader.value & 0xf) == c._FASTPATH_UPDATE_TYPE_:
                     return c(readLen = self.size)
             log.debug("unknown Fast Path PDU update data type : %s"%hex(self.updateHeader.value & 0xf))
@@ -943,6 +943,47 @@ class FastPathBitmapUpdateDataPDU(CompositeType):
         self.numberRectangles = UInt16Le(lambda:len(self.rectangles._array))
         self.rectangles = ArrayType(BitmapData, readLen = self.numberRectangles)
     
+class FastPathPointerHidePDU(CompositeType):
+    """
+    @summary: Fast path pointer hide (null pointer) update
+    @see: https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-rdpbcgr/a2f27f06-3d59-470b-8427-d64cd6de47bc
+    """
+    _FASTPATH_UPDATE_TYPE_ = FastPathUpdateType.FASTPATH_UPDATETYPE_PTR_NULL
+
+    def __init__(self, readLen=None):
+        CompositeType.__init__(self, readLen=readLen)
+
+class FastPathCachedPointerPDU(CompositeType):
+    """
+    @summary: Fast path cached pointer update — switch to a cached cursor
+    @see: https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-rdpbcgr/53d85d84-dfd5-4bb4-a38c-04d7a8e7c1b1
+    """
+    _FASTPATH_UPDATE_TYPE_ = FastPathUpdateType.FASTPATH_UPDATETYPE_CACHED
+
+    def __init__(self, readLen=None):
+        CompositeType.__init__(self, readLen=readLen)
+        self.cacheIndex = UInt16Le()
+
+class FastPathPointerUpdatePDU(CompositeType):
+    """
+    @summary: Fast path new pointer update (TS_FP_POINTERATTRIBUTE)
+    @see: https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-rdpbcgr/5765a4a5-4f53-4c42-a564-1fcd1c09eeab
+    """
+    _FASTPATH_UPDATE_TYPE_ = FastPathUpdateType.FASTPATH_UPDATETYPE_POINTER
+
+    def __init__(self, readLen=None):
+        CompositeType.__init__(self, readLen=readLen)
+        self.xorBpp = UInt16Le()
+        self.cacheIndex = UInt16Le()
+        self.hotSpotX = UInt16Le()
+        self.hotSpotY = UInt16Le()
+        self.width = UInt16Le()
+        self.height = UInt16Le()
+        self.lengthAndMask = UInt16Le()
+        self.lengthXorMask = UInt16Le()
+        self.xorMaskData = String(readLen=self.lengthXorMask)
+        self.andMaskData = String(readLen=self.lengthAndMask)
+
 class SlowPathInputEvent(CompositeType):
     """
     @summary: PDU use in slow-path sending client inputs

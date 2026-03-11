@@ -187,7 +187,37 @@ class RDPClientController(pdu.layer.PDUClientListener):
             #for each rectangle in update PDU
             for rectangle in rectangles:
                 observer.onUpdate(rectangle.destLeft.value, rectangle.destTop.value, rectangle.destRight.value, rectangle.destBottom.value, rectangle.width.value, rectangle.height.value, rectangle.bitsPerPixel.value, rectangle.flags.value & pdu.data.BitmapFlag.BITMAP_COMPRESSION, rectangle.bitmapDataStream.value)
-                
+
+    def onPointerHide(self):
+        """
+        @summary: Call when server requests the pointer to be hidden
+        """
+        for observer in self._clientObserver:
+            observer.onPointerHide()
+
+    def onPointerCached(self, cacheIndex):
+        """
+        @summary: Call when server switches to a previously cached pointer
+        @param cacheIndex: index of cached pointer
+        """
+        for observer in self._clientObserver:
+            observer.onPointerCached(cacheIndex)
+
+    def onPointerUpdate(self, xorBpp, cacheIndex, hotSpotX, hotSpotY, width, height, andMask, xorMask):
+        """
+        @summary: Call when server sends a new pointer shape
+        @param xorBpp: bits per pixel of XOR mask
+        @param cacheIndex: cache index to store this pointer
+        @param hotSpotX: hotspot X coordinate
+        @param hotSpotY: hotspot Y coordinate
+        @param width: pointer width
+        @param height: pointer height
+        @param andMask: AND mask data
+        @param xorMask: XOR mask data
+        """
+        for observer in self._clientObserver:
+            observer.onPointerUpdate(xorBpp, cacheIndex, hotSpotX, hotSpotY, width, height, andMask, xorMask)
+
     def onReady(self):
         """
         @summary: Call when PDU layer is connected
@@ -671,6 +701,33 @@ class RDPClientObserver(object):
         @param data: bitmap data
         """
         raise CallPureVirtualFuntion("%s:%s defined by interface %s"%(self.__class__, "onUpdate", "RDPClientObserver"))
+
+    def onPointerHide(self):
+        """
+        @summary: Called when the server hides the pointer
+        """
+        pass
+
+    def onPointerCached(self, cacheIndex):
+        """
+        @summary: Called when the server switches to a cached pointer
+        @param cacheIndex: index of cached pointer
+        """
+        pass
+
+    def onPointerUpdate(self, xorBpp, cacheIndex, hotSpotX, hotSpotY, width, height, andMask, xorMask):
+        """
+        @summary: Called when the server sends a new pointer shape
+        @param xorBpp: bits per pixel of XOR mask
+        @param cacheIndex: cache index to store this pointer
+        @param hotSpotX: hotspot X coordinate
+        @param hotSpotY: hotspot Y coordinate
+        @param width: pointer width
+        @param height: pointer height
+        @param andMask: AND mask data
+        @param xorMask: XOR mask data
+        """
+        pass
     
 class RDPServerObserver(object):
     """
