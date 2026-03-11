@@ -402,6 +402,9 @@ class RDPClientQt(RDPClientObserver, QAdaptor):
         cursor = self._pointerCache.get(cacheIndex)
         if cursor is not None:
             self._widget.setCursor(cursor)
+        else:
+            log.debug("RDPClientQt.onPointerCached() cache miss for index %d, restoring default" % cacheIndex)
+            self._widget.setCursor(QCursor(Qt.CursorShape.ArrowCursor))
 
     def onPointerUpdate(self, xorBpp, cacheIndex, hotSpotX, hotSpotY, width, height, andMask, xorMask):
         """
@@ -417,7 +420,12 @@ class RDPClientQt(RDPClientObserver, QAdaptor):
         if xorBpp == 32:
             # XOR mask is BGRA, bottom-up scan lines
             image = QtGui.QImage(width, height, QtGui.QImage.Format.Format_ARGB32)
+            image.fill(0)
             xor_stride = width * 4
+            # Many RDP servers send legacy 32bpp cursors where alpha is always 0;
+            # transparency is controlled solely by the AND mask in that case.
+            # Detect whether the XOR data contains any real alpha values.
+            has_alpha = any(xorMask[i] != 0 for i in range(3, len(xorMask), 4))
             for y in range(height):
                 src_y = height - 1 - y  # bottom-up to top-down
                 for x in range(width):
@@ -429,18 +437,25 @@ class RDPClientQt(RDPClientObserver, QAdaptor):
                         a = xorMask[offset + 3]
                     else:
                         r, g, b, a = 0, 0, 0, 0
-                    # AND mask: bit=1 and XOR pixel is black => transparent
                     and_byte_offset = src_y * and_stride + x // 8
                     and_bit = 0
                     if and_byte_offset < len(andMask):
                         and_bit = (andMask[and_byte_offset] >> (7 - (x % 8))) & 1
-                    if and_bit == 1 and r == 0 and g == 0 and b == 0:
-                        a = 0
+                    if and_bit == 1:
+                        # AND=1, XOR=black with no alpha => transparent; otherwise XOR inversion (render opaque)
+                        if r == 0 and g == 0 and b == 0 and a == 0:
+                            a = 0
+                        else:
+                            a = 255
+                    elif not has_alpha:
+                        # Legacy format: AND=0 means opaque but alpha byte is 0
+                        a = 255
                     image.setPixelColor(x, y, QColor(r, g, b, a))
 
         elif xorBpp == 24:
             # XOR mask is BGR, no alpha channel; use AND mask for transparency
             image = QtGui.QImage(width, height, QtGui.QImage.Format.Format_ARGB32)
+            image.fill(0)
             xor_stride = width * 3
             for y in range(height):
                 src_y = height - 1 - y
