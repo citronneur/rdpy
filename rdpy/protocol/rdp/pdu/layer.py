@@ -54,6 +54,33 @@ class PDUClientListener(object):
         """
         raise CallPureVirtualFuntion("%s:%s defined by interface %s"%(self.__class__, "onUpdate", "PDUClientListener"))
     
+    def onPointerHide(self):
+        """
+        @summary: call when server requests the pointer to be hidden
+        """
+        pass
+
+    def onPointerCached(self, cacheIndex):
+        """
+        @summary: call when server switches to a previously cached pointer
+        @param cacheIndex: index of cached pointer
+        """
+        pass
+
+    def onPointerUpdate(self, xorBpp, cacheIndex, hotSpotX, hotSpotY, width, height, andMask, xorMask):
+        """
+        @summary: call when server sends a new pointer shape
+        @param xorBpp: bits per pixel of XOR mask
+        @param cacheIndex: cache index to store this pointer
+        @param hotSpotX: hotspot X coordinate
+        @param hotSpotY: hotspot Y coordinate
+        @param width: pointer width
+        @param height: pointer height
+        @param andMask: AND mask data
+        @param xorMask: XOR mask data
+        """
+        pass
+
     def recvDstBltOrder(self, order):
         """
         @param order: rectangle order
@@ -297,8 +324,21 @@ class Client(PDULayer):
         updates = ArrayType(data.FastPathUpdatePDU)
         fastPathS.readType(updates)
         for update in updates:
-            if (update.updateHeader.value & 0xf) == data.FastPathUpdateType.FASTPATH_UPDATETYPE_BITMAP:
+            updateType = update.updateHeader.value & 0xf
+            if updateType == data.FastPathUpdateType.FASTPATH_UPDATETYPE_BITMAP:
                 self._listener.onUpdate(update.updateData.rectangles._array)
+            elif updateType == data.FastPathUpdateType.FASTPATH_UPDATETYPE_PTR_NULL:
+                self._listener.onPointerHide()
+            elif updateType == data.FastPathUpdateType.FASTPATH_UPDATETYPE_CACHED:
+                self._listener.onPointerCached(update.updateData.cacheIndex.value)
+            elif updateType == data.FastPathUpdateType.FASTPATH_UPDATETYPE_POINTER:
+                ud = update.updateData
+                self._listener.onPointerUpdate(
+                    ud.xorBpp.value, ud.cacheIndex.value,
+                    ud.hotSpotX.value, ud.hotSpotY.value,
+                    ud.width.value, ud.height.value,
+                    ud.andMaskData.value, ud.xorMaskData.value
+                )
         
     def readDataPDU(self, dataPDU):
         """

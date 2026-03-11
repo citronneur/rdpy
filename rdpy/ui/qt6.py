@@ -384,6 +384,27 @@ class RDPClientQt(RDPClientObserver, QAdaptor):
         """
         #do something maybe a message
 
+    def onPointerHide(self):
+        """
+        @summary: Called when the server hides the pointer
+        @see: rdp.RDPClientObserver.onPointerHide
+        """
+        log.debug("RDPClientQt.onPointerHide()")
+
+    def onPointerCached(self, cacheIndex):
+        """
+        @summary: Called when the server switches to a cached pointer
+        @see: rdp.RDPClientObserver.onPointerCached
+        """
+        log.debug("RDPClientQt.onPointerCached() cacheIndex=%d" % cacheIndex)
+
+    def onPointerUpdate(self, xorBpp, cacheIndex, hotSpotX, hotSpotY, width, height, andMask, xorMask):
+        """
+        @summary: Called when the server sends a new pointer shape
+        @see: rdp.RDPClientObserver.onPointerUpdate
+        """
+        log.debug("RDPClientQt.onPointerUpdate() cacheIndex=%d size=%dx%d bpp=%d" % (cacheIndex, width, height, xorBpp))
+
         
 class QRemoteDesktop(QtWidgets.QWidget):
     """
