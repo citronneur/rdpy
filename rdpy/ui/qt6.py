@@ -24,6 +24,8 @@ QRemoteDesktop is a widget use for render in rdpy
 """
 
 from PyQt6 import QtCore, QtGui, QtWidgets
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QColor, QCursor, QPixmap
 from rdpy.protocol.rdp.rdp import RDPClientObserver
 from rdpy.core.error import CallPureVirtualFuntion
 import sys
@@ -147,6 +149,7 @@ class RDPClientQt(RDPClientObserver, QAdaptor):
         """
         RDPClientObserver.__init__(self, controller)
         self._widget = QRemoteDesktop(width, height, self)
+        self._pointerCache = {}
         #set widget screen to RDP stack
         controller.setScreen(width, height)
         
@@ -389,21 +392,109 @@ class RDPClientQt(RDPClientObserver, QAdaptor):
         @summary: Called when the server hides the pointer
         @see: rdp.RDPClientObserver.onPointerHide
         """
-        log.debug("RDPClientQt.onPointerHide()")
+        self._widget.setCursor(QCursor(Qt.CursorShape.BlankCursor))
 
     def onPointerCached(self, cacheIndex):
         """
         @summary: Called when the server switches to a cached pointer
         @see: rdp.RDPClientObserver.onPointerCached
         """
-        log.debug("RDPClientQt.onPointerCached() cacheIndex=%d" % cacheIndex)
+        cursor = self._pointerCache.get(cacheIndex)
+        if cursor is not None:
+            self._widget.setCursor(cursor)
 
     def onPointerUpdate(self, xorBpp, cacheIndex, hotSpotX, hotSpotY, width, height, andMask, xorMask):
         """
         @summary: Called when the server sends a new pointer shape
         @see: rdp.RDPClientObserver.onPointerUpdate
         """
-        log.debug("RDPClientQt.onPointerUpdate() cacheIndex=%d size=%dx%d bpp=%d" % (cacheIndex, width, height, xorBpp))
+        if width == 0 or height == 0:
+            return
+
+        # AND mask rows are padded to 2-byte (word) boundaries
+        and_stride = ((width + 15) // 16) * 2
+
+        if xorBpp == 32:
+            # XOR mask is BGRA, bottom-up scan lines
+            image = QtGui.QImage(width, height, QtGui.QImage.Format.Format_ARGB32)
+            xor_stride = width * 4
+            for y in range(height):
+                src_y = height - 1 - y  # bottom-up to top-down
+                for x in range(width):
+                    offset = src_y * xor_stride + x * 4
+                    if offset + 3 < len(xorMask):
+                        b = xorMask[offset]
+                        g = xorMask[offset + 1]
+                        r = xorMask[offset + 2]
+                        a = xorMask[offset + 3]
+                    else:
+                        r, g, b, a = 0, 0, 0, 0
+                    # AND mask: bit=1 and XOR pixel is black => transparent
+                    and_byte_offset = src_y * and_stride + x // 8
+                    and_bit = 0
+                    if and_byte_offset < len(andMask):
+                        and_bit = (andMask[and_byte_offset] >> (7 - (x % 8))) & 1
+                    if and_bit == 1 and r == 0 and g == 0 and b == 0:
+                        a = 0
+                    image.setPixelColor(x, y, QColor(r, g, b, a))
+
+        elif xorBpp == 24:
+            # XOR mask is BGR, no alpha channel; use AND mask for transparency
+            image = QtGui.QImage(width, height, QtGui.QImage.Format.Format_ARGB32)
+            xor_stride = width * 3
+            for y in range(height):
+                src_y = height - 1 - y
+                for x in range(width):
+                    offset = src_y * xor_stride + x * 3
+                    if offset + 2 < len(xorMask):
+                        b = xorMask[offset]
+                        g = xorMask[offset + 1]
+                        r = xorMask[offset + 2]
+                    else:
+                        r, g, b = 0, 0, 0
+                    and_byte_offset = src_y * and_stride + x // 8
+                    and_bit = 0
+                    if and_byte_offset < len(andMask):
+                        and_bit = (andMask[and_byte_offset] >> (7 - (x % 8))) & 1
+                    a = 0 if (and_bit == 1 and r == 0 and g == 0 and b == 0) else 255
+                    image.setPixelColor(x, y, QColor(r, g, b, a))
+
+        elif xorBpp == 1:
+            # Monochrome: 1bpp XOR mask + AND mask; rows padded to 2-byte boundary
+            xor_stride = ((width + 15) // 16) * 2
+            image = QtGui.QImage(width, height, QtGui.QImage.Format.Format_ARGB32)
+            for y in range(height):
+                src_y = height - 1 - y
+                for x in range(width):
+                    xor_byte_offset = src_y * xor_stride + x // 8
+                    xor_bit = 0
+                    if xor_byte_offset < len(xorMask):
+                        xor_bit = (xorMask[xor_byte_offset] >> (7 - (x % 8))) & 1
+                    and_byte_offset = src_y * and_stride + x // 8
+                    and_bit = 0
+                    if and_byte_offset < len(andMask):
+                        and_bit = (andMask[and_byte_offset] >> (7 - (x % 8))) & 1
+                    # Standard monochrome cursor rendering:
+                    # AND=0, XOR=0 => black opaque
+                    # AND=0, XOR=1 => white opaque
+                    # AND=1, XOR=0 => transparent
+                    # AND=1, XOR=1 => inverted (approximate as black)
+                    if and_bit == 0:
+                        v = 255 if xor_bit else 0
+                        image.setPixelColor(x, y, QColor(v, v, v, 255))
+                    elif xor_bit == 0:
+                        image.setPixelColor(x, y, QColor(0, 0, 0, 0))
+                    else:
+                        image.setPixelColor(x, y, QColor(0, 0, 0, 255))
+
+        else:
+            log.debug("RDPClientQt.onPointerUpdate() unsupported bpp=%d" % xorBpp)
+            return
+
+        pixmap = QPixmap.fromImage(image)
+        cursor = QCursor(pixmap, hotSpotX, hotSpotY)
+        self._pointerCache[cacheIndex] = cursor
+        self._widget.setCursor(cursor)
 
         
 class QRemoteDesktop(QtWidgets.QWidget):
