@@ -139,8 +139,6 @@ class RDPClientQtFactory(rdp.ClientFactory):
         controller.setDomain(self._domain)
         controller.setKeyboardLayout(self._keyboardLayout)
         controller.setHostname(socket.gethostname())
-        if self._optimized:
-            controller.setPerformanceSession()
         controller.setSecurityLevel(self._security)
         
         return self._client
