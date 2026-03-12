@@ -94,7 +94,7 @@ class RDPClientQtFactory(rdp.ClientFactory):
     """
     @summary: Factory create a RDP GUI client
     """
-    def __init__(self, app, width, height, username, password, domain, fullscreen, keyboardLayout, optimized, security, recodedPath):
+    def __init__(self, app, width, height, username, password, domain, keyboardLayout, security):
         """
         @param app: {QApplication} Qt application instance
         @param width: {integer} width of client
@@ -102,11 +102,8 @@ class RDPClientQtFactory(rdp.ClientFactory):
         @param username: {str} username present to the server
         @param password: {str} password present to the server
         @param domain: {str} microsoft domain
-        @param fullscreen: {bool} show widget in fullscreen mode
         @param keyboardLayout: {str} (fr|en) keyboard layout
-        @param optimized: {bool} enable optimized session orders
         @param security: {str} (ssl | rdp | nego)
-        @param recodedPath: {str | None} Rss file Path
         """
         self._app = app
         self._width = width
@@ -114,11 +111,8 @@ class RDPClientQtFactory(rdp.ClientFactory):
         self._username = username
         self._passwod = password
         self._domain = domain
-        self._fullscreen = fullscreen
         self._keyboardLayout = keyboardLayout
-        self._optimized = optimized
         self._nego = security == "nego"
-        self._recodedPath = recodedPath
         if self._nego:
             if username != "" and password != "":
                 self._security = rdp.SecurityLevel.RDP_LEVEL_NLA
@@ -136,16 +130,10 @@ class RDPClientQtFactory(rdp.ClientFactory):
         @param addr: destination address
         @return: RDPClientQt
         """
-        if self._recodedPath is None:
-            self._client = RDPClientQt(controller, self._width, self._height)
-        else:
-            self._client = RDPClientQtRecorder(controller, self._width, self._height, rss.createRecorder(self._recodedPath))
+        self._client = RDPClientQt(controller, self._width, self._height)
         self._w = self._client.getWidget()
-        self._w.setWindowTitle('rdpy-rdpclient')
-        if self._fullscreen:
-            self._w.showFullScreen()
-        else:
-            self._w.show()
+        self._w.setWindowTitle('rdpyqt6')
+        self._w.show()
         
         controller.setUsername(self._username)
         controller.setPassword(self._passwod)
@@ -274,10 +262,6 @@ def main():
     
     import qreactor
     qreactor.install()
-    
-    if fullscreen:
-        width = QtGui.QDesktopWidget().screenGeometry().width()
-        height = QtGui.QDesktopWidget().screenGeometry().height()
     
     log.info("keyboard layout set to %s"%keyboardLayout)
 

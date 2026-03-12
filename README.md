@@ -26,10 +26,7 @@ rdpyqt6 [options] ip[:port]
 | `-d`   | Domain                                        | (empty)  |
 | `-w`   | Width of screen                               | `1280`   |
 | `-l`   | Height of screen                              | `1024`   |
-| `-f`   | Enable full screen mode                       | `False`  |
 | `-k`   | Keyboard layout (`en` or `fr`)                | auto     |
-| `-o`   | Optimized session (disable costly effects)    | `False`  |
-| `-r`   | Recorded Session Scenario file path           | (none)   |
 
 Example:
 
