@@ -94,8 +94,9 @@ class RDPClientQtFactory(rdp.ClientFactory):
     """
     @summary: Factory create a RDP GUI client
     """
-    def __init__(self, width, height, username, password, domain, fullscreen, keyboardLayout, optimized, security, recodedPath):
+    def __init__(self, app, width, height, username, password, domain, fullscreen, keyboardLayout, optimized, security, recodedPath):
         """
+        @param app: {QApplication} Qt application instance
         @param width: {integer} width of client
         @param heigth: {integer} heigth of client
         @param username: {str} username present to the server
@@ -107,6 +108,7 @@ class RDPClientQtFactory(rdp.ClientFactory):
         @param security: {str} (ssl | rdp | nego)
         @param recodedPath: {str | None} Rss file Path
         """
+        self._app = app
         self._width = width
         self._height = height
         self._username = username
@@ -173,7 +175,7 @@ class RDPClientQtFactory(rdp.ClientFactory):
         log.info("Lost connection : %s"%reason)
         from twisted.internet import reactor
         reactor.stop()
-        app.exit()
+        self._app.exit()
         
     def clientConnectionFailed(self, connector, reason):
         """
@@ -182,8 +184,9 @@ class RDPClientQtFactory(rdp.ClientFactory):
         @param reason: str use to advertise reason of lost connection
         """
         log.info("Connection failed : %s"%reason)
+        from twisted.internet import reactor
         reactor.stop()
-        app.exit()
+        self._app.exit()
         
 def autoDetectKeyboardLayout():
     """
@@ -279,7 +282,7 @@ def main():
     log.info("keyboard layout set to %s"%keyboardLayout)
 
     from twisted.internet import reactor
-    reactor.connectTCP(ip, int(port), RDPClientQtFactory(width, height, username, password, domain, fullscreen, keyboardLayout, optimized, "nego", recodedPath))
+    reactor.connectTCP(ip, int(port), RDPClientQtFactory(app, width, height, username, password, domain, fullscreen, keyboardLayout, optimized, "nego", recodedPath))
     reactor.runReturn()
     app.exec()
 
