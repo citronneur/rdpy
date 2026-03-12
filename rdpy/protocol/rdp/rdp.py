@@ -135,13 +135,21 @@ class RDPClientController(pdu.layer.PDUClientListener):
     def setKeyboardLayout(self, layout):
         """
         @summary: keyboard layout
-        @param layout: us | fr
+        @param layout: name of gcc.KeyboardLayout attribute (e.g. US, FRENCH)
         """
-        if layout == "fr":
-            self._mcsLayer._clientSettings.CS_CORE.kbdLayout.value = gcc.KeyboardLayout.FRENCH
-        elif layout == "us":
-            self._mcsLayer._clientSettings.CS_CORE.kbdLayout.value = gcc.KeyboardLayout.US
-    
+        value = getattr(gcc.KeyboardLayout, layout.upper(), None)
+        if value is not None:
+            self._mcsLayer._clientSettings.CS_CORE.kbdLayout.value = value
+
+    def setKeyboardType(self, keyboard_type):
+        """
+        @summary: keyboard type
+        @param keyboard_type: name of gcc.KeyboardType attribute (e.g. IBM_101_102_KEYS)
+        """
+        value = getattr(gcc.KeyboardType, keyboard_type.upper(), None)
+        if value is not None:
+            self._mcsLayer._clientSettings.CS_CORE.keyboardType.value = value
+
     def setHostname(self, hostname):
         """
         @summary: set hostname of machine

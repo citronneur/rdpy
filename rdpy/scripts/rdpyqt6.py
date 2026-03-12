@@ -93,7 +93,7 @@ class RDPClientQtFactory(rdp.ClientFactory):
     """
     @summary: Factory create a RDP GUI client
     """
-    def __init__(self, app, width, height, username, password, domain, keyboardLayout, security):
+    def __init__(self, app, width, height, username, password, domain, keyboardType, keyboardLayout, security):
         """
         @param app: {QApplication} Qt application instance
         @param width: {integer} width of client
@@ -101,7 +101,8 @@ class RDPClientQtFactory(rdp.ClientFactory):
         @param username: {str} username present to the server
         @param password: {str} password present to the server
         @param domain: {str} microsoft domain
-        @param keyboardLayout: {str} (fr|en) keyboard layout
+        @param keyboardType: {str} name of gcc.KeyboardType attribute (e.g. IBM_101_102_KEYS)
+        @param keyboardLayout: {str} name of gcc.KeyboardLayout attribute (e.g. US, FRENCH)
         @param security: {str} (ssl | rdp | nego)
         """
         self._app = app
@@ -110,6 +111,7 @@ class RDPClientQtFactory(rdp.ClientFactory):
         self._username = username
         self._passwod = password
         self._domain = domain
+        self._keyboardType = keyboardType
         self._keyboardLayout = keyboardLayout
         self._nego = security == "nego"
         if self._nego:
@@ -137,6 +139,7 @@ class RDPClientQtFactory(rdp.ClientFactory):
         controller.setUsername(self._username)
         controller.setPassword(self._passwod)
         controller.setDomain(self._domain)
+        controller.setKeyboardType(self._keyboardType)
         controller.setKeyboardLayout(self._keyboardLayout)
         controller.setHostname(socket.gethostname())
         controller.setSecurityLevel(self._security)
@@ -173,30 +176,6 @@ class RDPClientQtFactory(rdp.ClientFactory):
         reactor.stop()
         self._app.exit()
         
-def autoDetectKeyboardLayout():
-    """
-    @summary: try to auto detect keyboard layout
-    """
-    try:
-        if os.name == 'posix':    
-            from subprocess import check_output
-            result = check_output(["setxkbmap", "-print"])
-            if 'azerty' in result:
-                return "fr"
-        elif os.name == 'nt':
-            import win32api, win32con, win32process
-            from ctypes import windll
-            w = windll.user32.GetForegroundWindow() 
-            tid = windll.user32.GetWindowThreadProcessId(w, 0) 
-            result = windll.user32.GetKeyboardLayout(tid)
-            log.info(result)
-            if result == 0x40c040c:
-                return "fr"
-    except Exception as e:
-        log.info("failed to auto detect keyboard layout " + str(e))
-        pass
-    return "en"
-        
 def help():
     print ("""
     Usage: rdpy-rdpclient [options] ip[:port]"
@@ -206,7 +185,8 @@ def help():
     \t-w: width of screen [default : 1280]
     \t-l: height of screen [default : 1024]
     \t-f: enable full screen mode [default : False]
-    \t-k: keyboard layout [en|fr] [default : en]
+    \t-kt: keyboard type (e.g. IBM_101_102_KEYS) [default : IBM_101_102_KEYS]
+    \t-kl: keyboard layout (e.g. US, FRENCH) [default : US]
     \t-o: optimized session (disable costly effect) [default : False]
     \t-r: rss_filepath Recorded Session Scenario [default : None]
     """)
@@ -218,10 +198,11 @@ def main():
     domain = ""
     width = 1280
     height = 1024
-    keyboardLayout = autoDetectKeyboardLayout()
+    keyboardType = "IBM_101_102_KEYS"
+    keyboardLayout = "US"
     
     try:
-        opts, args = getopt.getopt(sys.argv[1:], "hfou:p:d:w:l:k:r:")
+        opts, args = getopt.getopt(sys.argv[1:], "hfou:p:d:w:l:r:", ["kt=", "kl="])
     except getopt.GetoptError:
         help()
     for opt, arg in opts:
@@ -238,7 +219,9 @@ def main():
             width = int(arg)
         elif opt == "-l":
             height = int(arg)
-        elif opt == "-k":
+        elif opt == "--kt":
+            keyboardType = arg
+        elif opt == "--kl":
             keyboardLayout = arg
 
     if ':' in args[0]:
@@ -251,10 +234,11 @@ def main():
     import qreactor
     qreactor.install()
     
-    log.info("keyboard layout set to %s"%keyboardLayout)
+    log.info("keyboard type set to %s" % keyboardType)
+    log.info("keyboard layout set to %s" % keyboardLayout)
 
     from twisted.internet import reactor
-    reactor.connectTCP(ip, int(port), RDPClientQtFactory(app, width, height, username, password, domain, keyboardLayout, "nego"))
+    reactor.connectTCP(ip, int(port), RDPClientQtFactory(app, width, height, username, password, domain, keyboardType, keyboardLayout, "nego"))
     reactor.runReturn()
     app.exec()
 
