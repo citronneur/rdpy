@@ -36,7 +36,7 @@ import rdpy.core.log as log
 class QAdaptor(object):
     """
     @summary:  Adaptor model with link between protocol
-                And Qt widget 
+                And Qt widget
     """
     def sendMouseEvent(self, e, isPressed):
         """
@@ -44,8 +44,8 @@ class QAdaptor(object):
         @param e: QMouseEvent
         @param isPressed: event come from press or release action
         """
-        raise CallPureVirtualFuntion("%s:%s defined by interface %s"%(self.__class__, "sendMouseEvent", "QAdaptor")) 
-        
+        raise CallPureVirtualFuntion("%s:%s defined by interface %s"%(self.__class__, "sendMouseEvent", "QAdaptor"))
+
     def sendKeyEvent(self, e, isPressed):
         """
         @summary: Interface to send key event to protocol stack
@@ -53,14 +53,14 @@ class QAdaptor(object):
         @param isPressed: event come from press or release action
         """
         raise CallPureVirtualFuntion("%s:%s defined by interface %s"%(self.__class__, "sendKeyEvent", "QAdaptor"))
-     
+
     def sendWheelEvent(self, e):
         """
         @summary: Interface to send wheel event to protocol stack
         @param e: QWheelEvent
         """
         raise CallPureVirtualFuntion("%s:%s defined by interface %s"%(self.__class__, "sendWheelEvent", "QAdaptor")) 
-    
+
     def closeEvent(self, e):
         """
         @summary: Call when you want to close connection
@@ -94,7 +94,7 @@ def RDPBitmapToQtImage(width, height, bitsPerPixel, isCompress, data):
         else:
             image = QtGui.QImage(data, width, height, width * 2, QtGui.QImage.Format.Format_RGB555)
             image = image.mirrored(False, True)
-    
+
     elif bitsPerPixel == 16:
         if isCompress:
             buf = rle.bitmap_decompress(data, width, height, 2)
@@ -103,7 +103,7 @@ def RDPBitmapToQtImage(width, height, bitsPerPixel, isCompress, data):
         else:
             image = QtGui.QImage(data, width, height, width * 2, QtGui.QImage.Format.Format_RGB16)
             image = image.mirrored(False, True)
-    
+
     elif bitsPerPixel == 24:
         if isCompress:
             buf = rle.bitmap_decompress(data, width, height, 3)
@@ -116,7 +116,7 @@ def RDPBitmapToQtImage(width, height, bitsPerPixel, isCompress, data):
             # RDP sends BGR order; swap R and B to match Qt's RGB888 expectation
             image = image.rgbSwapped()
             image = image.mirrored(False, True)
-    
+
     elif bitsPerPixel == 32:
         if isCompress:
             # bitmap_decompress4 already forces alpha to 0xFF and decodes planes
@@ -136,7 +136,7 @@ def RDPBitmapToQtImage(width, height, bitsPerPixel, isCompress, data):
         image = QtGui.QImage(width, height, QtGui.QImage.Format.Format_RGB32)
     return image
 
-  
+
 class RDPClientQt(RDPClientObserver, QAdaptor):
     """
     @summary: Adaptor for RDP client
@@ -152,13 +152,13 @@ class RDPClientQt(RDPClientObserver, QAdaptor):
         self._pointerCache = {}
         #set widget screen to RDP stack
         controller.setScreen(width, height)
-        
+
     def getWidget(self):
         """
         @return: widget use for render
         """
         return self._widget
-    
+
     def sendMouseEvent(self, e, isPressed):
         """
         @summary: Convert Qt mouse event to RDP mouse event
@@ -172,9 +172,9 @@ class RDPClientQt(RDPClientObserver, QAdaptor):
         elif button == QtCore.Qt.MouseButton.RightButton:
             buttonNumber = 2
         elif button == QtCore.Qt.MouseButton.MiddleButton:
-            buttonNumber = 3  
+            buttonNumber = 3
         self._controller.sendPointerEvent(int(e.pos().x()), int(e.pos().y()), buttonNumber, isPressed)
-        
+
     # Mapping from macOS native key codes (kVK_xxx) to RDP scan codes.
     # Extended keys use the 0xE0xx form; the upper byte is stripped and
     # extended=True is passed to sendKeyEventScancode.
@@ -312,7 +312,7 @@ class RDPClientQt(RDPClientObserver, QAdaptor):
         if extended:
             code = code & 0xFF
         self._controller.sendKeyEventScancode(code, isPressed, extended)
-        
+
     def sendWheelEvent(self, e):
         """
         @summary: Convert Qt wheel event to RDP Wheel event
@@ -338,14 +338,14 @@ class RDPClientQt(RDPClientObserver, QAdaptor):
             if scroll == 0:
                 scroll = 1 if delta_x > 0 else -1
             self._controller.sendWheelEvent(x, y, scroll, True)
-    
+
     def closeEvent(self, e):
         """
         @summary: Convert Qt close widget event into close stack event
         @param e: QCloseEvent
         """
         self._controller.close()
-    
+
     def onUpdate(self, destLeft, destTop, destRight, destBottom, width, height, bitsPerPixel, isCompress, data):
         """
         @summary: Notify bitmap update
@@ -365,21 +365,21 @@ class RDPClientQt(RDPClientObserver, QAdaptor):
         #if image need to be cut
         #For bit alignement server may send more than image pixel
         self._widget.notifyImage(destLeft, destTop, image, destRight - destLeft + 1, destBottom - destTop + 1)
-    
+
     def onReady(self):
         """
         @summary: Call when stack is ready
         @see: rdp.RDPClientObserver.onReady
         """
         #do something maybe a loader
-        
+
     def onSessionReady(self):
         """
         @summary: Windows session is ready
         @see: rdp.RDPClientObserver.onSessionReady
         """
         pass
-    
+
     def onClose(self):
         """
         @summary: Call when stack is close
@@ -518,7 +518,7 @@ class RDPClientQt(RDPClientObserver, QAdaptor):
         self._pointerCache[cacheIndex] = cursor
         self._widget.setCursor(cursor)
 
-        
+
 class QRemoteDesktop(QtWidgets.QWidget):
     """
     @summary: Qt display widget
@@ -541,7 +541,7 @@ class QRemoteDesktop(QtWidgets.QWidget):
         self._updateSignal.connect(self._doNotifyImage)
         #set correct size; this sets self._buffer via the overridden resize()
         self.resize(width, height)
-    
+
     def notifyImage(self, x, y, qimage, width, height):
         """
         @summary: Function called from QAdaptor
@@ -568,7 +568,7 @@ class QRemoteDesktop(QtWidgets.QWidget):
             qp.drawImage(x, y, qimage, 0, 0, width, height)
         #force update
         self.update()
-        
+
     def resize(self, width, height):
         """
         @summary: override resize function
@@ -577,7 +577,7 @@ class QRemoteDesktop(QtWidgets.QWidget):
         """
         QtWidgets.QWidget.resize(self, width, height)
         self._buffer = QtGui.QImage(width, height, QtGui.QImage.Format.Format_RGB32)
-        
+
     def paintEvent(self, e):
         """
         @summary: Call when Qt renderer engine estimate that is needed
@@ -586,49 +586,49 @@ class QRemoteDesktop(QtWidgets.QWidget):
         #draw in widget
         with QtGui.QPainter(self) as qp:
             qp.drawImage(0, 0, self._buffer)
-        
+
     def mouseMoveEvent(self, event):
         """
         @summary: Call when mouse move
         @param event: QMouseEvent
         """
         self._adaptor.sendMouseEvent(event, False)
-        
+
     def mousePressEvent(self, event):
         """
         @summary: Call when button mouse is pressed
         @param event: QMouseEvent
         """
         self._adaptor.sendMouseEvent(event, True)
-        
+
     def mouseReleaseEvent(self, event):
         """
         @summary: Call when button mouse is released
         @param event: QMouseEvent
         """
         self._adaptor.sendMouseEvent(event, False)
-        
+
     def keyPressEvent(self, event):
         """
         @summary: Call when button key is pressed
         @param event: QKeyEvent
         """
         self._adaptor.sendKeyEvent(event, True)
-        
+
     def keyReleaseEvent(self, event):
         """
         @summary: Call when button key is released
         @param event: QKeyEvent
         """
         self._adaptor.sendKeyEvent(event, False)
-        
+
     def wheelEvent(self, event):
         """
         @summary: Call on wheel event
         @param event:    QWheelEvent
         """
         self._adaptor.sendWheelEvent(event)
-        
+
     def closeEvent(self, event):
         """
         @summary: Call when widget is closed
