@@ -3,6 +3,7 @@
 Microsoft RDP client built with Python, [Twisted](https://twisted.org/) and [PyQt6](https://www.riverbankcomputing.com/software/pyqt/).
 
 It is forked from https://github.com/citronneur/rdpy.
+While rdpy has various commands, this project only includes the RDP client.
 
 ## Installation
 
