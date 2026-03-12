@@ -22,7 +22,6 @@ example of use rdpy as rdp client
 
 import sys, os, getopt, socket
 
-from PyQt6 import QtGui
 from PyQt6.QtWidgets import QApplication
 from rdpy.ui.qt6 import RDPClientQt
 from rdpy.protocol.rdp import rdp
@@ -221,9 +220,6 @@ def main():
     domain = ""
     width = 1280
     height = 1024
-    fullscreen = False
-    optimized = False
-    recodedPath = None
     keyboardLayout = autoDetectKeyboardLayout()
     
     try:
@@ -244,15 +240,9 @@ def main():
             width = int(arg)
         elif opt == "-l":
             height = int(arg)
-        elif opt == "-f":
-            fullscreen = True
-        elif opt == "-o":
-            optimized = True
         elif opt == "-k":
             keyboardLayout = arg
-        elif opt == "-r":
-            recodedPath = arg
-            
+
     if ':' in args[0]:
         ip, port = args[0].split(':')
     else:
@@ -266,7 +256,7 @@ def main():
     log.info("keyboard layout set to %s"%keyboardLayout)
 
     from twisted.internet import reactor
-    reactor.connectTCP(ip, int(port), RDPClientQtFactory(app, width, height, username, password, domain, fullscreen, keyboardLayout, optimized, "nego", recodedPath))
+    reactor.connectTCP(ip, int(port), RDPClientQtFactory(app, width, height, username, password, domain, keyboardLayout, "nego"))
     reactor.runReturn()
     app.exec()
 
