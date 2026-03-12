@@ -171,6 +171,7 @@ class RDPClientQtFactory(rdp.ClientFactory):
             return
         
         log.info("Lost connection : %s"%reason)
+        from twisted.internet import reactor
         reactor.stop()
         app.exit()
         
