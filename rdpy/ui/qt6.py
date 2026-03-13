@@ -259,13 +259,18 @@ class RDPClientQt(RDPClientObserver, QAdaptor):
         0x59: 0x47,       # kVK_ANSI_Keypad7
         0x5B: 0x48,       # kVK_ANSI_Keypad8
         0x5C: 0x49,       # kVK_ANSI_Keypad9
+        0x5D: 0x7D,       # kVK_JIS_Yen
+        0x5E: 0x73,       # kVK_JIS_Underscore
+        0x5F: 0x53,       # kVK_JIS_KeypadComma
         0x60: 0x3F,       # kVK_F5
         0x61: 0x40,       # kVK_F6
         0x62: 0x41,       # kVK_F7
         0x63: 0x3D,       # kVK_F3
         0x64: 0x42,       # kVK_F8
         0x65: 0x43,       # kVK_F9
+        0x66: 0x3A,       # kVK_JIS_Eisu
         0x67: 0x57,       # kVK_F11
+        0x68: 0x70,       # kVK_JIS_Kana
         0x69: 0x64,       # kVK_F13
         0x6A: 0x67,       # kVK_F16
         0x6B: 0x65,       # kVK_F14
