@@ -201,10 +201,20 @@ def main():
     keyboardType = "IBM_101_102_KEYS"
     keyboardLayout = "US"
     
+    argv = []
+    for a in sys.argv[1:]:
+        if a.startswith("-kt"):
+            argv.append("--kt" + a[3:])
+        elif a.startswith("-kl"):
+            argv.append("--kl" + a[3:])
+        else:
+            argv.append(a)
+
     try:
-        opts, args = getopt.getopt(sys.argv[1:], "hfou:p:d:w:l:r:", ["kt=", "kl="])
+        opts, args = getopt.getopt(argv, "hfou:p:d:w:l:r:", ["kt=", "kl="])
     except getopt.GetoptError:
         help()
+        sys.exit(1)
     for opt, arg in opts:
         if opt == "-h":
             help()
