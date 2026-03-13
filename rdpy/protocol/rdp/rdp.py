@@ -138,8 +138,10 @@ class RDPClientController(pdu.layer.PDUClientListener):
         @param layout: name of gcc.KeyboardLayout attribute (e.g. US, FRENCH)
         """
         value = getattr(gcc.KeyboardLayout, layout.upper(), None)
-        if value is not None:
-            self._mcsLayer._clientSettings.CS_CORE.kbdLayout.value = value
+        if value is None:
+            log.warning("Unknown keyboard layout: %s, falling back to US" % layout)
+            value = gcc.KeyboardLayout.US
+        self._mcsLayer._clientSettings.CS_CORE.kbdLayout.value = value
 
     def setKeyboardType(self, keyboard_type):
         """
@@ -147,8 +149,10 @@ class RDPClientController(pdu.layer.PDUClientListener):
         @param keyboard_type: name of gcc.KeyboardType attribute (e.g. IBM_101_102_KEYS)
         """
         value = getattr(gcc.KeyboardType, keyboard_type.upper(), None)
-        if value is not None:
-            self._mcsLayer._clientSettings.CS_CORE.keyboardType.value = value
+        if value is None:
+            log.warning("Unknown keyboard type: %s, falling back to IBM_101_102_KEYS" % keyboard_type)
+            value = gcc.KeyboardType.IBM_101_102_KEYS
+        self._mcsLayer._clientSettings.CS_CORE.keyboardType.value = value
 
     def setHostname(self, hostname):
         """
